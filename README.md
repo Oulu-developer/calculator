@@ -13,7 +13,7 @@
 
 | 新版界面 | 基础版 |
 | --- | --- |
-| ![新版界面](./screenshots/new-ui.jpg) | ![基础版](./screenshots/basic.jpg) |
+| ![新版界面](https://cdn.jsdelivr.net/gh/Oulu-developer/calculator@main/screenshots/new-ui.jpg) | ![基础版](https://cdn.jsdelivr.net/gh/Oulu-developer/calculator@main/screenshots/basic.jpg) |
 
 ## 新版功能
 
