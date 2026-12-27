@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>计算器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+            background:
+                radial-gradient(900px 520px at 50% -10%, rgba(80, 104, 160, .35) 0%, rgba(0, 0, 0, 0) 60%),
+                radial-gradient(700px 420px at 85% 110%, rgba(240, 165, 50, .12) 0%, rgba(0, 0, 0, 0) 65%),
+                linear-gradient(180deg, #12161f 0%, #0b0e14 100%);
+            font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        /* 计算器主体：窄一些、圆角大一些，避免"胖"的感觉 */
+        #counter {
+            width: min(92vw, 392px);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            border-radius: 28px;
+            background: linear-gradient(160deg, #1c2231 0%, #141821 58%, #101319 100%);
+            border: 1px solid rgba(255, 255, 255, .07);
+            box-shadow:
+                0 40px 80px -24px rgba(0, 0, 0, .8),
+                0 2px 0 rgba(255, 255, 255, .04) inset;
+        }
+
+        /* 显示屏 */
+        .display {
+            padding: 12px 16px 10px;
+            border-radius: 18px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015));
+            border: 1px solid rgba(255, 255, 255, .06);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+        }
+        #inp {
+            width: 100%;
+            height: 46px;
+            border: none;
+            outline: none;
+            background: transparent;
+            text-align: right;
+            color: #f3f6fb;
+            font-family: "Segoe UI", "PingFang SC", Arial, sans-serif;
+            font-size: 34px;
+            font-weight: 300;
+            letter-spacing: .5px;
+            font-variant-numeric: tabular-nums;
+        }
+        #inp::placeholder {
+            color: #4c556a;
+        }
+        /* 实时预览计算结果的辅助行 */
+        .preview {
+            height: 18px;
+            text-align: right;
+            color: #8a94aa;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 按键网格：6 列 5 行 */
+        .btns {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-auto-rows: 52px;
+            gap: 8px;
+        }
+
+        .cbt {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #2b3343 0%, #232a38 100%);
+            border: 1px solid rgba(255, 255, 255, .05);
+            color: #e9eef7;
+            font-size: 19px;
+            font-family: "Segoe UI", "PingFang SC", Arial, sans-serif;
+            cursor: pointer;
+            user-select: none;
+            box-shadow:
+                0 2px 5px rgba(0, 0, 0, .35),
+                inset 0 1px 0 rgba(255, 255, 255, .05);
+            transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+        }
+        .cbt:hover {
+            filter: brightness(1.14);
+        }
+        .cbt:active {
+            transform: scale(.96);
+            filter: brightness(.94);
+        }
+        .cbt:focus-visible {
+            outline: 2px solid #f0a63a;
+            outline-offset: 2px;
+        }
+
+        /* 函数键：更安静，不和数字抢视觉 */
+        .fn {
+            background: rgba(255, 255, 255, .045);
+            border-color: rgba(255, 255, 255, .06);
+            color: #a2adc2;
+            font-size: 13.5px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+        }
+
+        /* 清除 / 退格：暖红提示 */
+        .fn.clear {
+            color: #ff9e8d;
+        }
+
+        /* 运算符：琥珀金 */
+        .op {
+            background: linear-gradient(180deg, #f2a93c 0%, #d98811 100%);
+            border-color: rgba(255, 200, 120, .35);
+            color: #211503;
+            font-weight: 600;
+            box-shadow:
+                0 6px 14px -6px rgba(240, 165, 50, .55),
+                inset 0 1px 0 rgba(255, 255, 255, .35);
+        }
+
+        /* 等号：跨两行、最亮 */
+        .eq {
+            grid-row: span 2;
+            background: linear-gradient(180deg, #ffc057 0%, #ea9210 100%);
+            border-color: rgba(255, 210, 140, .45);
+            color: #1c1203;
+            font-size: 22px;
+            font-weight: 700;
+            box-shadow:
+                0 10px 22px -8px rgba(245, 170, 45, .65),
+                inset 0 1px 0 rgba(255, 255, 255, .5);
+        }
+
+        @media (max-width: 360px) {
+            .btns {
+                grid-auto-rows: 46px;
+                gap: 6px;
+            }
+            #inp {
+                font-size: 28px;
+            }
+            .cbt {
+                font-size: 16px;
+                border-radius: 12px;
+            }
+            .fn {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="counter">
+        <div class="display">
+            <input id="inp" type="text" readonly placeholder="0" aria-label="计算结果">
+            <div class="preview" id="preview"></div>
+        </div>
+
+        <div class="btns">
+            <!-- 第一行：括号、幂、根号 -->
+            <div onclick="clickbt(event)" class="cbt fn" data-val="(">(</div>
+            <div onclick="clickbt(event)" class="cbt fn" data-val=")">)</div>
+            <div onclick="clickbt(event)" class="cbt fn" data-val="^">x^y</div>
+            <div onclick="clickbt(event)" class="cbt fn" data-val="²">x²</div>
+            <div onclick="clickbt(event)" class="cbt fn" data-val="√(">√</div>
+            <div onclick="clickbt(event)" class="cbt fn" data-val="³√(">³√</div>
+
+            <!-- 第二行：对数、常量、清除 -->
+            <div onclick="clickbt(event)" class="cbt fn" data-val="ln(">ln</div>
+            <div onclick="clickbt(event)" class="cbt fn" data-val="log(">log</div>
+            <div onclick="clickbt(event)" class="cbt fn" data-val="log₂(">log₂</div>
+            <div onclick="clickbt(event)" class="cbt fn" data-val="π">π</div>
+            <div onclick="clickbt(event)" class="cbt fn" data-val="e">e</div>
+            <div onclick="clickbt(event)" class="cbt fn clear" data-val="C">C</div>
+
+            <!-- 第三行：数字与运算符 -->
+            <div onclick="clickbt(event)" class="cbt">7</div>
+            <div onclick="clickbt(event)" class="cbt">8</div>
+            <div onclick="clickbt(event)" class="cbt">9</div>
+            <div onclick="clickbt(event)" class="cbt op">/</div>
+            <div onclick="clickbt(event)" class="cbt op">*</div>
+            <div onclick="clickbt(event)" class="cbt fn clear" data-val="back">←</div>
+
+            <!-- 第四行 -->
+            <div onclick="clickbt(event)" class="cbt">4</div>
+            <div onclick="clickbt(event)" class="cbt">5</div>
+            <div onclick="clickbt(event)" class="cbt">6</div>
+            <div onclick="clickbt(event)" class="cbt op">+</div>
+            <div onclick="clickbt(event)" class="cbt op">-</div>
+            <div onclick="getcount()" class="cbt eq">=</div>
+
+            <!-- 第五行 -->
+            <div onclick="clickbt(event)" class="cbt">1</div>
+            <div onclick="clickbt(event)" class="cbt">2</div>
+            <div onclick="clickbt(event)" class="cbt">3</div>
+            <div onclick="clickbt(event)" class="cbt">0</div>
+            <div onclick="clickbt(event)" class="cbt">.</div>
+        </div>
+    </div>
+
+    <script>
+        // 取得输入框与预览行
+        var einp = document.querySelector('#inp');
+        var prev = document.querySelector('#preview');
+
+        // 把页面上的表达式转成浏览器能计算的 JS 表达式
+        function toJS(expr) {
+            var s = expr;
+            s = s.replace(/(\d+(?:\.\d+)?|π|e|\))²/g, 'Math.pow($1,2)'); // x²
+            s = s.replace(/\^/g, '**');                                  // x^y
+            s = s.replace(/³√\(/g, 'Math.cbrt(');
+            s = s.replace(/√\(/g, 'Math.sqrt(');
+            s = s.replace(/log₂\(/g, 'Math.log2(');                      // 必须放在 log 之前
+            s = s.replace(/log\(/g, 'Math.log10(');
+            s = s.replace(/ln\(/g, 'Math.log(');
+            s = s.replace(/π/g, 'Math.PI');
+            s = s.replace(/e/g, 'Math.E');
+            return s;
+        }
+
+        // 计算表达式，返回结果字符串（无法计算时返回 ''）
+        function compute(expr) {
+            if (!expr || !expr.trim()) return '';
+            try {
+                var r = eval(toJS(expr));
+                if (typeof r !== 'number' || !isFinite(r)) return '';
+                return String(Number(r.toFixed(10)));
+            } catch (err) {
+                return '';
+            }
+        }
+
+        // 刷新显示屏下方的实时预览
+        function refreshPreview() {
+            var r = compute(einp.value);
+            prev.textContent = r ? '= ' + r : '';
+        }
+
+        // 按键点击
+        function clickbt(ev) {
+            var tg = ev ? ev.currentTarget : event.target;
+            var val = tg.getAttribute('data-val') || tg.textContent.trim();
+
+            if (val === 'C') {
+                einp.value = '';
+            } else if (val === 'back') {
+                einp.value = einp.value.slice(0, -1);
+            } else {
+                einp.value += val;
+            }
+            refreshPreview();
+        }
+
+        // 等号：把结果显示到主显示屏
+        function getcount() {
+            var r = compute(einp.value);
+            if (r === '') {
+                einp.value = einp.value.trim() ? 'Error' : '';
+            } else {
+                einp.value = r;
+            }
+            prev.textContent = '';
+        }
+
+        // 键盘输入支持
+        document.addEventListener('keydown', function (ev) {
+            var k = ev.key;
+            if (/^[0-9.()+\-*/^]$/.test(k)) {
+                einp.value += k;
+                refreshPreview();
+                ev.preventDefault();
+            } else if (k === 'Enter' || k === '=') {
+                getcount();
+                ev.preventDefault();
+            } else if (k === 'Backspace') {
+                einp.value = einp.value.slice(0, -1);
+                refreshPreview();
+                ev.preventDefault();
+            } else if (k === 'Escape') {
+                einp.value = '';
+                refreshPreview();
+            }
+        });
+    </script>
+</body>
+</html>
