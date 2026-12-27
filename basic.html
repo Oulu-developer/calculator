@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        #counter{
+            width: 280px;
+            height: 430px;
+            background-color: #000;
+            margin: 100px auto;
+            border-radius: 20px;
+            /* 给计算器一个内边距 */
+            padding: 20px;
+        }
+        #inp{
+            width: 270px;
+            font-size: 36px;
+            color: #fff;
+            background-color: #4e4d4d;
+            /* 设置边距，去掉边框 */
+            margin: 20px 5px;
+            border: none;
+        }
+        .cbt{
+            width: 60px;
+            height: 60px;
+            background-color: #606060;
+            /* 设置左浮动，边距，圆角 */
+            float: left;
+            margin: 5px;
+            border-radius: 50%;
+            /* 设置字体，对齐方式 */
+            color: #fff;
+            text-align: center;
+            line-height: 60px;
+            font-size: 28px;
+            font-family: Arial;
+            /* 鼠标悬停时变小手 */
+            cursor: pointer;
+        }
+        .hbt{
+            height: 130px;
+            float: right;
+            border-radius: 60px;
+            line-height: 130px;
+        }
+        .wbt{
+            width: 130px;
+            border-radius: 60px;
+        }
+        .byellow{
+            background-color: #d88f03;
+        }
+        .bwhite{
+            background-color: #d4d4d4;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div id="counter">
+        <input type="text" id="inp">
+        <!-- 做计算器的18个按钮 -->
+         <div onclick="clickbt()" class="cbt bwhite">C</div>
+         <div onclick="clickbt()" class="cbt bwhite">+</div>
+         <div onclick="clickbt()" class="cbt bwhite">/</div>
+         <div onclick="clickbt()" class="cbt byellow">*</div>
+         <div onclick="clickbt()" class="cbt">7</div>
+         <div onclick="clickbt()" class="cbt">8</div>
+         <div onclick="clickbt()" class="cbt">9</div>
+         <div onclick="clickbt()" class="cbt byellow">-</div>
+         <div onclick="clickbt()" class="cbt">4</div>
+         <div onclick="clickbt()" class="cbt">5</div>
+         <div onclick="clickbt()" class="cbt">6</div>
+         <div onclick="clickbt()" class="cbt byellow">+</div>
+         <div onclick="clickbt()" class="cbt">1</div>
+         <div onclick="clickbt()" class="cbt">2</div>
+         <div onclick="clickbt()" class="cbt">3</div>
+         <div onclick="getcount()" class="cbt hbt byellow">=</div>
+         <div onclick="clickbt()" class="cbt wbt">0</div>
+         <div onclick="clickbt()" class="cbt">.</div>
+    </div>
+    <script>
+        // 取得input元素
+        var einp = document.querySelector('#inp')
+        // 创建一个函数，用来响应点击事件
+        var clickbt = function(){
+            var tg = event.target; 
+            // 显示对象内容是在网页上
+            // alert(tg.innerHTML);
+
+            // C键清除输入框里面的内容
+            if(tg.innerHTML == 'C'){
+                einp.value='';
+            } else
+            {
+                einp.value = einp.value + tg.innerHTML;
+            }
+        }
+        var getcount = function(){
+            einp.value = eval(einp.value);
+        }
+    </script>
+</body>
+</html>
